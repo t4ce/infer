@@ -396,3 +396,8 @@ pub fn is_cpio(buf: &[u8]) -> bool {
         && buf[4] == 0x30
         && buf[5] == 0x31) // newc format
 }
+/// Recognize a big-endian Nintendo 64 cartridge image.
+#[must_use]
+pub fn is_n64_z64(buf: &[u8]) -> bool {
+    buf.len() >= 0x1000 && buf.starts_with(&[0x80, 0x37, 0x12, 0x40])
+}

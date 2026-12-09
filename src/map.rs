@@ -232,6 +232,7 @@ content_registry!(
     (XZ, 0x0001_005B, MatcherType::Archive, "application/x-xz", "xz"),
     (ZIP, 0x0001_005C, MatcherType::Archive, "application/zip", "zip"),
     (ZSTD, 0x0001_005D, MatcherType::Archive, "application/zstd", "zst"),
+    (N64_Z64_ROM, 0x0001_005F, MatcherType::Archive, "application/x-nintendo-64-rom", "z64"),
 );
 
 #[derive(Debug, Copy, Clone, Eq, PartialEq)]
@@ -401,6 +402,7 @@ matcher_map!(
     (MatcherType::Archive, "application/postscript", "ps", matchers::archive::is_ps),
     (MatcherType::Archive, "application/vnd.sqlite3", "sqlite", matchers::archive::is_sqlite),
     (MatcherType::Archive, "application/x-nintendo-nes-rom", "nes", matchers::archive::is_nes),
+    (MatcherType::Archive, "application/x-nintendo-64-rom", "z64", matchers::archive::is_n64_z64),
     (
         MatcherType::Archive,
         "application/x-google-chrome-extension",

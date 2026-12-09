@@ -826,7 +826,7 @@ mod tests {
         assert_eq!(crate::ContentTypeId::PNG.raw(), 0x0001_0040);
         assert_eq!(crate::ContentTypeId::WAV.raw(), 0x0001_0053);
         assert_eq!(crate::ContentTypeId::TRUEOS_BLUEPRINT.raw(), 0x0001_0050);
-        assert_eq!(crate::content_types().len(), FROZEN_V1.len());
+        assert_eq!(crate::content_types().len(), FROZEN_V1.len() + 1);
         for (info, &(canonical_name, raw)) in crate::content_types().iter().zip(FROZEN_V1) {
             assert_eq!(info.canonical_name, canonical_name);
             assert_eq!(info.id.raw(), raw);
@@ -853,10 +853,26 @@ mod tests {
                 if info.id.raw() <= crate::ContentTypeId::ZSTD.raw() {
                     assert!(previous.canonical_name < info.canonical_name);
                 }
-                assert_eq!(previous.id.raw() + 1, info.id.raw());
+                let expected = if previous.id.raw() == 0x0001_005D {
+                    0x0001_005F
+                } else {
+                    previous.id.raw() + 1
+                };
+                assert_eq!(expected, info.id.raw());
             }
             previous = Some(info);
         }
+    }
+
+    #[test]
+    fn z64_content_identity_requires_a_cartridge_header() {
+        let mut rom = [0u8; 0x1000];
+        rom[..4].copy_from_slice(&[0x80, 0x37, 0x12, 0x40]);
+        assert_eq!(crate::detect_content_type(&rom), Some(crate::ContentTypeId::N64_Z64_ROM));
+        assert_eq!(crate::content_type_from_extension("Z64"), Some(crate::ContentTypeId::N64_Z64_ROM));
+        assert_ne!(crate::detect_content_type(&rom[..4]), Some(crate::ContentTypeId::N64_Z64_ROM));
+        rom[0] = 0;
+        assert_ne!(crate::detect_content_type(&rom), Some(crate::ContentTypeId::N64_Z64_ROM));
     }
 
     #[test]
