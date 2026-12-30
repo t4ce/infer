@@ -233,6 +233,7 @@ content_registry!(
     (ZIP, 0x0001_005C, MatcherType::Archive, "application/zip", "zip"),
     (ZSTD, 0x0001_005D, MatcherType::Archive, "application/zstd", "zst"),
     (N64_Z64_ROM, 0x0001_005F, MatcherType::Archive, "application/x-nintendo-64-rom", "z64"),
+    (FLUX_CARTRIDGE, 0x0001_0060, MatcherType::App, "application/vnd.trueos.flux-cartridge", "flxc"),
 );
 
 #[derive(Debug, Copy, Clone, Eq, PartialEq)]
@@ -296,6 +297,12 @@ matcher_map!(
         "application/vnd.trueos.blueprint",
         "bp",
         matchers::app::is_trueos_blueprint
+    ),
+    (
+        MatcherType::App,
+        "application/vnd.trueos.flux-cartridge",
+        "flxc",
+        matchers::app::is_flux_cartridge
     ),
     // Book
     (MatcherType::Book, "application/epub+zip", "epub", matchers::book::is_epub),

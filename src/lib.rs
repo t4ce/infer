@@ -826,7 +826,8 @@ mod tests {
         assert_eq!(crate::ContentTypeId::PNG.raw(), 0x0001_0040);
         assert_eq!(crate::ContentTypeId::WAV.raw(), 0x0001_0053);
         assert_eq!(crate::ContentTypeId::TRUEOS_BLUEPRINT.raw(), 0x0001_0050);
-        assert_eq!(crate::content_types().len(), FROZEN_V1.len() + 1);
+        assert_eq!(crate::ContentTypeId::FLUX_CARTRIDGE.raw(), 0x0001_0060);
+        assert_eq!(crate::content_types().len(), FROZEN_V1.len() + 2);
         for (info, &(canonical_name, raw)) in crate::content_types().iter().zip(FROZEN_V1) {
             assert_eq!(info.canonical_name, canonical_name);
             assert_eq!(info.id.raw(), raw);
@@ -969,6 +970,32 @@ mod tests {
         assert_ne!(
             crate::detect_content_type(&blueprint),
             Some(crate::ContentTypeId::TRUEOS_BLUEPRINT)
+        );
+    }
+
+    #[test]
+    fn flux_cartridge_requires_its_versioned_bounded_header() {
+        let mut cartridge = [0u8; 12];
+        cartridge[..8].copy_from_slice(b"TRFLXC01");
+        cartridge[8..12].copy_from_slice(&(128u32).to_le_bytes());
+        assert_eq!(
+            crate::detect_content_type(&cartridge),
+            Some(crate::ContentTypeId::FLUX_CARTRIDGE)
+        );
+        assert_eq!(
+            crate::content_type_from_extension(".FLXC"),
+            Some(crate::ContentTypeId::FLUX_CARTRIDGE)
+        );
+        cartridge[8..12].copy_from_slice(&0u32.to_le_bytes());
+        assert_ne!(
+            crate::detect_content_type(&cartridge),
+            Some(crate::ContentTypeId::FLUX_CARTRIDGE)
+        );
+        cartridge[..8].copy_from_slice(b"TRFLXC02");
+        cartridge[8..12].copy_from_slice(&(128u32).to_le_bytes());
+        assert_ne!(
+            crate::detect_content_type(&cartridge),
+            Some(crate::ContentTypeId::FLUX_CARTRIDGE)
         );
     }
 

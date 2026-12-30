@@ -42,6 +42,22 @@ pub fn is_trueos_blueprint(buf: &[u8]) -> bool {
         .is_some_and(|complete_len| complete_len <= buf.len())
 }
 
+/// Returns whether a buffer starts with a complete FLUX.2 cartridge header.
+///
+/// `TRFLXC01` identifies the versioned container and the next little-endian
+/// `u32` is the bounded JSON payload length. Path-based inference reads only a
+/// prefix, so the payload bytes do not need to be present in `buf`.
+#[must_use]
+pub fn is_flux_cartridge(buf: &[u8]) -> bool {
+    const HEADER_BYTES: usize = 12;
+    const MAX_PAYLOAD_BYTES: usize = 256 * 1024;
+    if buf.len() < HEADER_BYTES || &buf[..8] != b"TRFLXC01" {
+        return false;
+    }
+    let payload_len = u32::from_le_bytes(buf[8..12].try_into().unwrap()) as usize;
+    payload_len > 0 && payload_len <= MAX_PAYLOAD_BYTES
+}
+
 /// Returns whether a buffer is a Portable Executable program image.
 ///
 /// A bare `MZ` header is not enough: DOS programs and arbitrary bytes can use
